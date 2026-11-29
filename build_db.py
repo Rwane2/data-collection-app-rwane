@@ -22,12 +22,15 @@ c.execute('''CREATE TABLE gaaraas_clean(
 c.execute('''CREATE TABLE dakar_auto_clean(
     marque, modele, annee, prix, kilometrage, image, etat)''')
 
+c.execute('''CREATE TABLE meteo_clean(
+    station, tmax_maxmax, tmax_minmax, tmin_maxmin, tmin_minmin, annee, mois)''')
 
 #les data propres
 tables = {
     'books_clean': ('books_clean.csv', 9),
     'gaaraas_clean': ('gaaraas_clean.csv', 7),
     'dakar_auto_clean': ('dakar_auto_clean.csv', 7),
+    'meteo_clean': ('meteo_clean.csv', 7),
 }
 
 for table, (fichier, nb_colonnes) in tables.items():
@@ -48,7 +51,7 @@ for table, fichier in {'books_raw': 'books_raw.csv',
     pd.read_csv(fichier).to_sql(table, conn, index=False)
 
 #Vérification avec read_sql_query
-for table in ['books_clean', 'gaaraas_clean', 'dakar_auto_clean',
+for table in ['books_clean', 'gaaraas_clean', 'dakar_auto_clean', 'meteo_clean',
               'books_raw', 'gaaraas_raw', 'dakar_auto_raw', 'meteo_raw']:
     df = pd.read_sql_query(f'SELECT COUNT(*) AS n FROM {table}', conn)
     print(table, '->', df['n'][0], 'lignes')
