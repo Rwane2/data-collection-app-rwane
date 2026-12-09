@@ -11,7 +11,7 @@ conn = sqlite3.connect('data_collection.db')
 # créer un curseur (permettant d'interagir avec la base de données)
 c = conn.cursor()
 
-# créer les tables des données nettoyées
+# ---------- 1. Créer les tables des données nettoyées ----------
 c.execute('''CREATE TABLE books_clean(
     title, price, instock, number_product, rating,
     nb_reviews, description, category, tax)''')
@@ -25,7 +25,7 @@ c.execute('''CREATE TABLE dakar_auto_clean(
 c.execute('''CREATE TABLE meteo_clean(
     station, tmax_maxmax, tmax_minmax, tmin_maxmin, tmin_minmin, annee, mois)''')
 
-#les data propres
+# ---------- 2. Insérer les données nettoyées ----------
 tables = {
     'books_clean': ('books_clean.csv', 9),
     'gaaraas_clean': ('gaaraas_clean.csv', 7),
@@ -43,14 +43,15 @@ for table, (fichier, nb_colonnes) in tables.items():
     # valider la requête
     conn.commit()
 
-#Données brutes (Web Scraper et PDF)
+
+# les colonnes des CSV bruts ne sont pas connues à l'avance : to_sql crée la table
 for table, fichier in {'books_raw': 'books_raw.csv',
                        'gaaraas_raw': 'gaaraas_raw.csv',
                        'dakar_auto_raw': 'dakar_auto_raw.csv',
                        'meteo_raw': 'meteo_raw.csv'}.items():
     pd.read_csv(fichier).to_sql(table, conn, index=False)
 
-#Vérification avec read_sql_query
+# ---------- 4. Vérification avec read_sql_query ----------
 for table in ['books_clean', 'gaaraas_clean', 'dakar_auto_clean', 'meteo_clean',
               'books_raw', 'gaaraas_raw', 'dakar_auto_raw', 'meteo_raw']:
     df = pd.read_sql_query(f'SELECT COUNT(*) AS n FROM {table}', conn)
